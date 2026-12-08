@@ -11,6 +11,20 @@ const router = express.Router();
 
 const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
+// GET /api/v1/parcels (Agent only - list all parcels)
+router.get('/', authGuard, authorize('agent'), async (req, res, next) => {
+  try {
+    const parcels = await Parcel.find()
+      .sort({ createdAt: -1 })
+      .populate('originHubId', 'name city')
+      .populate('customerId', 'name email');
+
+    return res.status(200).json({ success: true, parcels });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // POST /api/v1/parcels (Customer)
 router.post('/', authGuard, authorize('customer'), validateParcel, async (req, res, next) => {
   try {
