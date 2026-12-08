@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import ParcelCard from '../components/ParcelCard';
 import { useAuth } from '../context/AuthContext';
 
@@ -13,39 +13,40 @@ const MyParcelsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const fetchMyParcels = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch(`${API_URL}/api/v1/parcels/my`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (res.status === 401) {
+        logout();
+        navigate('/');
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error('Failed to fetch parcels');
+      }
+
+      const data = await res.json();
+      setParcels(data.parcels || []);
+    } catch (err) {
+      setError('Unable to load your parcels. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, [token, logout, navigate]);
 
   useEffect(() => {
-    const fetchMyParcels = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const res = await fetch(`${API_URL}/api/v1/parcels/my`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (res.status === 401) {
-          logout();
-          navigate('/');
-          return;
-        }
-
-        if (!res.ok) {
-          throw new Error('Failed to fetch parcels');
-        }
-
-        const data = await res.json();
-        setParcels(data.parcels || []);
-      } catch (err) {
-        setError('Unable to load your parcels. Please try again.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchMyParcels();
-  }, [token, logout, navigate]);
+  }, [fetchMyParcels]);
 
   const handleCancel = async (trackingId) => {
     const target = parcels.find((p) => p.trackingId === trackingId);
@@ -80,10 +81,15 @@ const MyParcelsPage = () => {
   };
 
   // Derived filtered list at render time without a new API request
-  const filteredParcels =
-    statusFilter === 'All'
-      ? parcels
-      : parcels.filter((p) => p.status === statusFilter);
+  const filteredParcels = parcels.filter((p) => {
+    const matchesStatus = statusFilter === 'All' || p.status === statusFilter;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      p.trackingId.toLowerCase().includes(q) ||
+      p.destinationCity.toLowerCase().includes(q);
+    return matchesStatus && matchesSearch;
+  });
 
   const bookedCount = parcels.filter((p) => p.status === 'booked').length;
   const activeCount = parcels.filter((p) =>
@@ -96,23 +102,29 @@ const MyParcelsPage = () => {
       <div className="page-header">
         <div>
           <h1 className="page-title">My Parcels</h1>
-          <p className="page-subtitle">Track shipments, filter by delivery stage, or cancel booked parcels</p>
+          <p className="page-subtitle">Track shipments, search by tracking ID, or cancel booked parcels</p>
         </div>
 
-        <div>
-          <label htmlFor="statusFilter" style={{ marginRight: '0.55rem', fontWeight: 600, fontSize: '0.9rem' }}>
-            Filter by status:
-          </label>
+        <div className="toolbar">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search tracking ID or city..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
           <select
             id="statusFilter"
+            aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             style={{
-              padding: '0.5rem 0.85rem',
-              borderRadius: '8px',
+              padding: '0.55rem 0.85rem',
+              borderRadius: '10px',
               border: '1.5px solid #cbd5e1',
               backgroundColor: '#ffffff',
-              fontWeight: 500,
+              fontWeight: 600,
+              fontSize: '0.9rem',
             }}
           >
             <option value="All">All</option>
@@ -122,6 +134,9 @@ const MyParcelsPage = () => {
             <option value="delivered">delivered</option>
             <option value="cancelled">cancelled</option>
           </select>
+          <button type="button" className="btn btn-ghost" onClick={fetchMyParcels}>
+            ↻ Refresh
+          </button>
         </div>
       </div>
 
@@ -156,7 +171,12 @@ const MyParcelsPage = () => {
 
       {!loading && !error && filteredParcels.length === 0 && (
         <div className="card" style={{ textAlign: 'center', color: '#64748b' }}>
-          No parcels found{statusFilter !== 'All' ? ` with status "${statusFilter}"` : ''}.
+          <p style={{ marginBottom: '1rem' }}>
+            No parcels found{statusFilter !== 'All' ? ` with status "${statusFilter}"` : ''}.
+          </p>
+          <Link to="/book" className="btn btn-primary">
+            Book a New Parcel
+          </Link>
         </div>
       )}
 

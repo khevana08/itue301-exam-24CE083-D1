@@ -64,10 +64,28 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '460px', marginTop: '3rem' }}>
-      <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-        <h1 className="page-title">📦 SwiftParcel</h1>
-        <p className="page-subtitle">Fast, trackable regional courier booking &amp; delivery</p>
+    <div className="auth-wrapper">
+      <div className="auth-hero">
+        <span className="auth-hero-badge">Regional Logistics Platform</span>
+        <h1>Ship smarter across hubs with live parcel tracking.</h1>
+        <p>
+          SwiftParcel replaces manual phone bookings and spreadsheets with instant fare
+          estimation, role-based agent dispatch, and real-time delivery status updates.
+        </p>
+        <div className="feature-list">
+          <div className="feature-item">
+            <span>⚡</span>
+            <span><strong>Instant Fare Estimator:</strong> Transparent Standard &amp; Express rates</span>
+          </div>
+          <div className="feature-item">
+            <span>📍</span>
+            <span><strong>4-Stage Tracking:</strong> Booked → In Transit → Out for Delivery → Delivered</span>
+          </div>
+          <div className="feature-item">
+            <span>🛡️</span>
+            <span><strong>Cached Hub Network:</strong> Fast hub lookups &amp; live operational toggles</span>
+          </div>
+        </div>
       </div>
 
       <div className="card">

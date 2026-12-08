@@ -110,9 +110,9 @@ The API server starts on `http://localhost:5000` (or the `PORT` specified in `ba
 | Build Mode | Main JS Bundle (`index-*.js`) | Main Gzip Size | Lazy Chunk (`AgentPanel-*.js`) |
 | --- | --- | --- | --- |
 | Before Lazy Loading (Eager Import) | `176.86 kB` | `57.48 kB` | None (bundled in main) |
-| After Lazy Loading (`React.lazy`) | `180.87 kB` | `58.55 kB` | `7.11 kB` (`2.62 kB` gzip) |
+| After Lazy Loading (`React.lazy`) | `183.36 kB` | `59.28 kB` | `7.11 kB` (`2.62 kB` gzip) |
 
-*(Vite splits `AgentPanel` into a separate `dist/assets/AgentPanel-3h2P4nXj.js` chunk that is downloaded only when `/agent` is visited.)*
+*(Vite splits `AgentPanel` into a separate `dist/assets/AgentPanel-Cw68pc3j.js` chunk that is downloaded only when `/agent` is visited.)*
 
 ---
 
