@@ -17,6 +17,13 @@ const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const fillDemo = (demoEmail, demoPassword) => {
+    setIsRegister(false);
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+    setError('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -42,7 +49,7 @@ const LoginPage = () => {
       }
 
       if (isRegister) {
-        setSuccessMsg('Registration successful! Please log in.');
+        setSuccessMsg('Account created! You can now sign in.');
         setIsRegister(false);
         setPassword('');
       } else {
@@ -57,11 +64,37 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '460px' }}>
+    <div className="container" style={{ maxWidth: '460px', marginTop: '3rem' }}>
+      <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+        <h1 className="page-title">📦 SwiftParcel</h1>
+        <p className="page-subtitle">Fast, trackable regional courier booking &amp; delivery</p>
+      </div>
+
       <div className="card">
-        <h2 style={{ marginBottom: '1rem' }}>
-          {isRegister ? 'Create SwiftParcel Account' : 'SwiftParcel Login'}
-        </h2>
+        <div className="tab-switcher">
+          <button
+            type="button"
+            className={`tab-btn ${!isRegister ? 'active' : ''}`}
+            onClick={() => {
+              setIsRegister(false);
+              setError('');
+              setSuccessMsg('');
+            }}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${isRegister ? 'active' : ''}`}
+            onClick={() => {
+              setIsRegister(true);
+              setError('');
+              setSuccessMsg('');
+            }}
+          >
+            Create Account
+          </button>
+        </div>
 
         {error && <div className="alert-error">{error}</div>}
         {successMsg && <div className="alert-success">{successMsg}</div>}
@@ -81,7 +114,7 @@ const LoginPage = () => {
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="phone">Phone</label>
+                <label htmlFor="phone">Phone Number</label>
                 <input
                   id="phone"
                   type="text"
@@ -94,7 +127,7 @@ const LoginPage = () => {
           )}
 
           <div className="form-group">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">Email Address</label>
             <input
               id="email"
               type="email"
@@ -118,31 +151,35 @@ const LoginPage = () => {
           </div>
 
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Please wait...' : isRegister ? 'Register' : 'Login'}
+            {loading ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
           </button>
         </form>
 
-        <p style={{ marginTop: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>
-          {isRegister ? 'Already have an account?' : 'New to SwiftParcel?'}{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setIsRegister(!isRegister);
-              setError('');
-              setSuccessMsg('');
-            }}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#0284c7',
-              fontWeight: 600,
-              cursor: 'pointer',
-              textDecoration: 'underline',
-            }}
-          >
-            {isRegister ? 'Login here' : 'Register here'}
-          </button>
-        </p>
+        {!isRegister && (
+          <div style={{ marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0' }}>
+            <p style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '0.5rem', fontWeight: 600 }}>
+              Quick Demo Credentials:
+            </p>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                style={{ flex: 1, fontSize: '0.82rem', padding: '0.45rem' }}
+                onClick={() => fillDemo('customer@swiftparcel.in', 'Customer@123')}
+              >
+                Fill Customer
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                style={{ flex: 1, fontSize: '0.82rem', padding: '0.45rem' }}
+                onClick={() => fillDemo('agent@swiftparcel.in', 'Agent@123')}
+              >
+                Fill Agent
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

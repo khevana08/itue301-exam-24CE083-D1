@@ -18,7 +18,7 @@ const ParcelCard = ({
   const badgeColor = STATUS_COLOR_MAP[status] || '#64748b';
 
   return (
-    <div className="parcel-card">
+    <div className="parcel-card" style={{ borderTop: `4px solid ${badgeColor}` }}>
       <div className="parcel-card-header">
         <span className="tracking-id">{trackingId}</span>
         <div className="badge-row">
@@ -29,27 +29,37 @@ const ParcelCard = ({
         </div>
       </div>
 
-      <div>
-        <strong>Destination:</strong> {destinationCity}
-      </div>
-      <div>
-        <strong>Weight:</strong> {weightKg} kg
-      </div>
-      <div>
-        <strong>Service:</strong> {serviceType}
-      </div>
-      <div>
-        <strong>Charge:</strong> ₹{charge}
+      <div className="parcel-meta">
+        <div>
+          <span className="meta-item-label">Destination</span>
+          <span className="meta-item-value">{destinationCity}</span>
+        </div>
+        <div>
+          <span className="meta-item-label">Weight</span>
+          <span className="meta-item-value">{weightKg} kg</span>
+        </div>
+        <div>
+          <span className="meta-item-label">Service</span>
+          <span className="meta-item-value" style={{ textTransform: 'capitalize' }}>
+            {serviceType}
+          </span>
+        </div>
+        <div>
+          <span className="meta-item-label">Charge</span>
+          <span className="meta-item-value" style={{ color: '#0284c7', fontSize: '1rem' }}>
+            ₹{charge}
+          </span>
+        </div>
       </div>
 
       {status === 'booked' && (
         <button
           type="button"
           className="btn btn-danger"
-          style={{ marginTop: '0.4rem' }}
+          style={{ width: '100%', marginTop: '0.25rem' }}
           onClick={() => onCancel(trackingId)}
         >
-          Cancel
+          Cancel Booking
         </button>
       )}
     </div>

@@ -85,19 +85,35 @@ const MyParcelsPage = () => {
       ? parcels
       : parcels.filter((p) => p.status === statusFilter);
 
+  const bookedCount = parcels.filter((p) => p.status === 'booked').length;
+  const activeCount = parcels.filter((p) =>
+    ['in-transit', 'out-for-delivery'].includes(p.status)
+  ).length;
+  const deliveredCount = parcels.filter((p) => p.status === 'delivered').length;
+
   return (
     <div className="container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-        <h2>My Parcels</h2>
+      <div className="page-header">
         <div>
-          <label htmlFor="statusFilter" style={{ marginRight: '0.5rem', fontWeight: 600 }}>
+          <h1 className="page-title">My Parcels</h1>
+          <p className="page-subtitle">Track shipments, filter by delivery stage, or cancel booked parcels</p>
+        </div>
+
+        <div>
+          <label htmlFor="statusFilter" style={{ marginRight: '0.55rem', fontWeight: 600, fontSize: '0.9rem' }}>
             Filter by status:
           </label>
           <select
             id="statusFilter"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            style={{ padding: '0.45rem 0.75rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            style={{
+              padding: '0.5rem 0.85rem',
+              borderRadius: '8px',
+              border: '1.5px solid #cbd5e1',
+              backgroundColor: '#ffffff',
+              fontWeight: 500,
+            }}
           >
             <option value="All">All</option>
             <option value="booked">booked</option>
@@ -109,13 +125,39 @@ const MyParcelsPage = () => {
         </div>
       </div>
 
-      {loading && <p style={{ marginTop: '1.5rem' }}>Loading your parcels...</p>}
-      {error && <div className="alert-error" style={{ marginTop: '1rem' }}>{error}</div>}
+      {!loading && !error && (
+        <div className="stats-grid">
+          <div className="stat-card">
+            <div className="stat-label">Total Parcels</div>
+            <div className="stat-value">{parcels.length}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Booked</div>
+            <div className="stat-value" style={{ color: '#2563eb' }}>{bookedCount}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">In Delivery</div>
+            <div className="stat-value" style={{ color: '#ea580c' }}>{activeCount}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Delivered</div>
+            <div className="stat-value" style={{ color: '#16a34a' }}>{deliveredCount}</div>
+          </div>
+        </div>
+      )}
+
+      {loading && (
+        <div className="card" style={{ textAlign: 'center', color: '#64748b' }}>
+          Loading your parcels...
+        </div>
+      )}
+
+      {error && <div className="alert-error">{error}</div>}
 
       {!loading && !error && filteredParcels.length === 0 && (
-        <p style={{ marginTop: '1.5rem', color: '#64748b' }}>
+        <div className="card" style={{ textAlign: 'center', color: '#64748b' }}>
           No parcels found{statusFilter !== 'All' ? ` with status "${statusFilter}"` : ''}.
-        </p>
+        </div>
       )}
 
       <div className="parcel-grid">

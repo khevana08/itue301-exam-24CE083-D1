@@ -5,6 +5,14 @@ import { useAuth } from '../context/AuthContext';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
+const STATUS_COLOR_MAP = {
+  booked: '#2563eb',
+  'in-transit': '#ea580c',
+  'out-for-delivery': '#9333ea',
+  delivered: '#16a34a',
+  cancelled: '#64748b',
+};
+
 const AgentPanel = () => {
   const { token, role, logout } = useAuth();
   const navigate = useNavigate();
@@ -99,15 +107,17 @@ const AgentPanel = () => {
 
   return (
     <div className="container">
-      <div className="card" style={{ marginBottom: '1.5rem' }}>
-        <h2>Agent Operations Panel</h2>
-        <p style={{ marginTop: '0.4rem', color: '#475569' }}>
-          Manage courier hub availability and advance parcel delivery statuses sequentially.
-        </p>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Agent Operations Panel</h1>
+          <p className="page-subtitle">
+            Lazy-loaded operations dashboard for hub availability and sequential parcel status updates
+          </p>
+        </div>
       </div>
 
       {error && <div className="alert-error">{error}</div>}
-      {loading && <p>Loading agent tools…</p>}
+      {loading && <div className="card">Loading agent tools…</div>}
 
       {!loading && (
         <>
@@ -121,13 +131,16 @@ const AgentPanel = () => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    padding: '0.75rem 1rem',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                    padding: '0.85rem 1rem',
                     border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
+                    borderRadius: '10px',
+                    backgroundColor: '#f8fafc',
                   }}
                 >
                   <div>
-                    <strong>{hub.name}</strong> — {hub.city} ({hub.pincode}){' '}
+                    <strong>{hub.name}</strong> · {hub.city} ({hub.pincode}){' '}
                     <span
                       className="status-pill"
                       style={{
@@ -140,7 +153,7 @@ const AgentPanel = () => {
                   </div>
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className="btn btn-ghost"
                     onClick={() => handleToggleHub(hub._id)}
                   >
                     Toggle Status
@@ -165,14 +178,22 @@ const AgentPanel = () => {
                       alignItems: 'center',
                       flexWrap: 'wrap',
                       gap: '0.75rem',
-                      padding: '0.75rem 1rem',
+                      padding: '0.85rem 1rem',
                       border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
+                      borderRadius: '10px',
                     }}
                   >
-                    <div>
-                      <strong>{parcel.trackingId}</strong> → {parcel.destinationCity} ({parcel.weightKg} kg,{' '}
-                      {parcel.serviceType}) — <strong>{parcel.status}</strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                      <span className="tracking-id">{parcel.trackingId}</span>
+                      <span>
+                        → <strong>{parcel.destinationCity}</strong> ({parcel.weightKg} kg, {parcel.serviceType})
+                      </span>
+                      <span
+                        className="status-pill"
+                        style={{ backgroundColor: STATUS_COLOR_MAP[parcel.status] || '#64748b' }}
+                      >
+                        {parcel.status}
+                      </span>
                     </div>
                     {nextStatus ? (
                       <button
@@ -183,7 +204,9 @@ const AgentPanel = () => {
                         Mark as {nextStatus}
                       </button>
                     ) : (
-                      <span style={{ color: '#64748b', fontSize: '0.85rem' }}>No further transitions</span>
+                      <span style={{ color: '#64748b', fontSize: '0.85rem', fontWeight: 500 }}>
+                        Final state
+                      </span>
                     )}
                   </div>
                 );

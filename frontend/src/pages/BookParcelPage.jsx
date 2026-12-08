@@ -89,81 +89,107 @@ const BookParcelPage = () => {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '540px' }}>
-      <div className="card">
-        <h2 style={{ marginBottom: '1rem' }}>Book a Parcel</h2>
+    <div className="container">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Book a Parcel</h1>
+          <p className="page-subtitle">Select an operational origin hub and get an instant rate estimate</p>
+        </div>
+      </div>
 
-        {error && <div className="alert-error">{error}</div>}
-        {bookedTrackingId && (
-          <div className="alert-success">
-            Parcel booked successfully! Tracking ID: <strong>{bookedTrackingId}</strong>
+      {error && <div className="alert-error">{error}</div>}
+      {bookedTrackingId && (
+        <div className="alert-success">
+          Parcel booked successfully! Your Tracking ID: <strong>{bookedTrackingId}</strong>
+        </div>
+      )}
+
+      <div className="booking-layout">
+        <div className="card">
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label htmlFor="originHub">Origin Hub</label>
+              <select
+                id="originHub"
+                value={originHubId}
+                onChange={(e) => setOriginHubId(e.target.value)}
+                required
+              >
+                <option value="">-- Select Origin Hub --</option>
+                {hubs.map((hub) => (
+                  <option key={hub._id} value={hub._id}>
+                    {hub.name} ({hub.city}){!hub.isOperational ? ' [Inactive]' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="destinationCity">Destination City</label>
+              <input
+                id="destinationCity"
+                type="text"
+                value={destinationCity}
+                onChange={(e) => setDestinationCity(e.target.value)}
+                required
+                placeholder="e.g. Surat, Mumbai, Delhi"
+              />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="form-group">
+                <label htmlFor="weightKg">Weight (kg)</label>
+                <input
+                  id="weightKg"
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  max="30"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="serviceType">Service Type</label>
+                <select
+                  id="serviceType"
+                  value={serviceType}
+                  onChange={(e) => setServiceType(e.target.value)}
+                >
+                  <option value="standard">Standard</option>
+                  <option value="express">Express (1.5×)</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
+              {submitting ? 'Booking Parcel...' : 'Confirm & Book Parcel'}
+            </button>
+          </form>
+        </div>
+
+        <div className="estimate-box">
+          <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94a3b8', fontWeight: 700 }}>
+            Live Fare Summary
           </div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="originHub">Origin Hub</label>
-            <select
-              id="originHub"
-              value={originHubId}
-              onChange={(e) => setOriginHubId(e.target.value)}
-              required
-            >
-              <option value="">-- Select Origin Hub --</option>
-              {hubs.map((hub) => (
-                <option key={hub._id} value={hub._id}>
-                  {hub.name} ({hub.city}){!hub.isOperational ? ' [Inactive]' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="destinationCity">Destination City</label>
-            <input
-              id="destinationCity"
-              type="text"
-              value={destinationCity}
-              onChange={(e) => setDestinationCity(e.target.value)}
-              required
-              placeholder="e.g. Mumbai"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="weightKg">Weight (kg)</label>
-            <input
-              id="weightKg"
-              type="number"
-              step="0.1"
-              min="0.1"
-              max="30"
-              value={weightKg}
-              onChange={(e) => setWeightKg(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="serviceType">Service Type</label>
-            <select
-              id="serviceType"
-              value={serviceType}
-              onChange={(e) => setServiceType(e.target.value)}
-            >
-              <option value="standard">Standard</option>
-              <option value="express">Express (1.5x)</option>
-            </select>
-          </div>
-
-          <div className="estimate-box">
+          <div className="estimate-amount">
             Estimated charge: ₹{estimatedCharge}
           </div>
-
-          <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
-            {submitting ? 'Booking...' : 'Book Parcel'}
-          </button>
-        </form>
+          <div className="estimate-row">
+            <span>Base Fee</span>
+            <span>₹50</span>
+          </div>
+          <div className="estimate-row">
+            <span>Weight ({numericWeight} kg × ₹20)</span>
+            <span>₹{Math.round(20 * numericWeight)}</span>
+          </div>
+          <div className="estimate-row">
+            <span>Service Multiplier</span>
+            <span>{serviceType === 'express' ? '1.5× (Express)' : '1.0× (Standard)'}</span>
+          </div>
+        </div>
       </div>
     </div>
   );
